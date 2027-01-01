@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   build:
     if: github.repository == 'mathias7412/1942-miniaturen-edition'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 15
     permissions:
       contents: read
@@ -59,4 +59,10 @@ jobs:
       - name: Add only the Mac zip to release v1.2 without replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v1.2 TripleA-Miniaturen-Edition-v1.2-macOS-universal.zip --repo "$GITHUB_REPOSITORY"
+        run: |
+          set -euo pipefail
+          asset=TripleA-Miniaturen-Edition-v1.2-macOS-universal.zip
+          names="$(gh release view v1.2 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          if ! grep -Fxq "$asset" <<< "$names"; then
+            gh release upload v1.2 "$asset" --repo "$GITHUB_REPOSITORY"
+          fi
